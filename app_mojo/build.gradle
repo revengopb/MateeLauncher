@@ -84,17 +84,21 @@ android {
         versionCode getDateSeconds()
         versionName getVersionName()
         multiDexEnabled false //important
+
+        resValue 'string', 'app_name', 'MateLauncher'
+        resValue 'string', 'app_short_name', 'MateLauncher'
+
         resValue 'string', 'curseforge_api_key', getCFApiKey()
         resValue 'string', 'group_id', 'git.artdeell'
     }
 
-    flavorDimensions  = ["runtime"]
-    
+    flavorDimensions = ["runtime"]
+
     productFlavors {
         full {
             dimension "runtime"
         }
-        
+
         noruntime {
             dimension "runtime"
             versionNameSuffix "-noruntime"
@@ -237,7 +241,7 @@ class AssetTaskRegistrar {
     }
 
     def onlineZipDependency(String downloadUrl, String name, String relativePath) {
-	    mergeAssetsTask.dependsOn(onlineUnzipTask downloadUrl, name, assetDestination(relativePath))
+        mergeAssetsTask.dependsOn(onlineUnzipTask downloadUrl, name, assetDestination(relativePath))
     }
 
     def projectJarDependency(Project targetProject, String relativePath) {
@@ -266,7 +270,7 @@ class AssetTaskRegistrar {
         }
     }
 
-    def onlineJarDependency(String jarUrl, String jarProject, String dependency, String version, String suffix,  String relativePath) {
+    def onlineJarDependency(String jarUrl, String jarProject, String dependency, String version, String suffix, String relativePath) {
         File targetDir = assetDestination(relativePath)
         createDirectories targetDir
         def dependencySuffix = "${jarProject}${dependency}${variantName}"
@@ -297,11 +301,11 @@ afterEvaluate {
         registrar.projectJarDependency project(":forge_installer"), "components/forge_installer"
         registrar.projectJarDependency project(":NoBlocklist"), "components/noblocklist"
 
-		if (variant.getName().toLowerCase().contains("full")) {
+        if (variant.getName().toLowerCase().contains("full")) {
             registrar.jreRuntimeDependency 8, "components/jre"
         }
-        
-		def cacioJarUrl = "https://jitpack.io/com/github/MojoLauncher/%1\$s/%2\$s/%3\$s/%2\$s-%3\$s%4\$s.jar"
+
+        def cacioJarUrl = "https://jitpack.io/com/github/MojoLauncher/%1\$s/%2\$s/%3\$s/%2\$s-%3\$s%4\$s.jar"
 
         registrar.onlineJarDependency cacioJarUrl, "caciocavallo", "cacio-shared", "d0efb5aaba", "", "components/caciocavallo"
         registrar.onlineJarDependency cacioJarUrl, "caciocavallo", "cacio-androidnw", "d0efb5aaba", "", "components/caciocavallo"
@@ -330,7 +334,7 @@ dependencies {
     implementation 'com.github.Mathias-Boulay:virtual-joystick-android:1.14'
 
     // implementation 'com.intuit.sdp:sdp-android:1.0.5'
-    // implementation 'com.intuit.ssp:ssp-android:1.0.5'
+    // implementation 'com.intuit.ssp:sdp-android:1.0.5'
 
     implementation 'org.tukaani:xz:1.10'
     // Our version of exp4j can be built from source at
