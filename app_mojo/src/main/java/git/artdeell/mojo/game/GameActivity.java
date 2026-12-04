@@ -383,14 +383,18 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         });
     }
 
-    @Override
-    protected void onPostResume() {
-        super.onPostResume();
-        if(mLoadingScreen != null && !(PLATFORM instanceof DummyBackend)) hideLoadingScreen();
-        if(launcherGLView != null)  // Useful when backing out of the app
-            Tools.MAIN_HANDLER.postDelayed(() -> launcherGLView.refreshSize(), 500);
-    }
+    
+   @Override
+protected void onPostResume() {
+    super.onPostResume();
 
+    if (launcherGLView != null) {
+        Tools.MAIN_HANDLER.postDelayed(
+            () -> launcherGLView.refreshSize(),
+            500
+        );
+    }
+}
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
