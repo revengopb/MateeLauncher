@@ -71,7 +71,7 @@
             android:id="@+id/main_loading_screen"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="#15171F"
+            android:background="#090B12"
             android:visibility="visible">
 
             <LinearLayout
@@ -115,7 +115,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="BY LTmate"
-                            android:textColor="#B8BAC5"
+                            android:textColor="#A78BFA"
                             android:textSize="11sp"
                             android:letterSpacing="0.18"/>
 
@@ -132,7 +132,7 @@
                     android:layout_marginEnd="48dp"
                     android:layout_marginTop="65dp"
                     android:indeterminate="true"
-                    android:indeterminateTint="#F05279"/>
+                    android:indeterminateTint="#8B5CF6"/>
 
                 <!-- Loading Status -->
                 <TextView
