@@ -37,21 +37,21 @@ public class MateMenuScreen extends Screen {
         addRenderableWidget(Button.builder(
                 Component.literal("Cosmetics"),
                 button -> minecraft.gui.setOverlayMessage(
-                        Component.literal("COMING SOON")
+                        Component.literal("COMING SOON"), false
                 )
         ).bounds(left, top + 32, buttonWidth, buttonHeight).build());
 
         addRenderableWidget(Button.builder(
                 Component.literal("Store"),
                 button -> minecraft.gui.setOverlayMessage(
-                        Component.literal("COMING SOON")
+                        Component.literal("COMING SOON"), false
                 )
         ).bounds(right, top + 32, buttonWidth, buttonHeight).build());
 
         addRenderableWidget(Button.builder(
                 Component.literal("Mods"),
                 button -> minecraft.gui.setOverlayMessage(
-                        Component.literal("MODS MENU COMING SOON")
+                        Component.literal("MODS MENU COMING SOON"), false
                 )
         ).bounds(left, top + 64, buttonWidth, buttonHeight).build());
 
