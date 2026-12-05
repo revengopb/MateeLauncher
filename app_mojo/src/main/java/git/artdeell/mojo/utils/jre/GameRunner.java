@@ -379,8 +379,11 @@ public class GameRunner {
         return false;
     }
 
-    private static void addAuthlibInjectorArgs(List<String> javaArgList, Account account) {
-    private static void addNoBlocklistArgs(List<String> javaArgList) {
+        private static void addAuthlibInjectorArgs(List<String> javaArgList, Account account) {
+        String injectorUrl = account.authType.injectorUrl;
+        if(injectorUrl == null) return;
+        javaArgList.add("-javaagent:"+Tools.DIR_DATA+"/authlib-injector/authlib-injector.jar="+injectorUrl);
+    }
         if(!LauncherPreferences.PREF_DISABLE_BLOCKLIST) return;
         javaArgList.add("-javaagent:"+Tools.DIR_DATA+"/noblocklist/NoBlocklist-1.0-SNAPSHOT-all.jar");
     }
