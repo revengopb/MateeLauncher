@@ -10,6 +10,8 @@ public final class MateMenu {
     }
 
     public static void premain(String agentArgs, Instrumentation instrumentation) {
+        System.out.println("[MateLauncher] MateMenu Agent Loaded");
+
         instrumentation.addTransformer(new MateMenuTransformer(), false);
     }
 
@@ -25,6 +27,13 @@ public final class MateMenu {
         ) {
             if (className == null || classfileBuffer == null) {
                 return null;
+            }
+
+            if (className.contains("TitleScreen")
+                    || className.contains("MainMenuScreen")) {
+                System.out.println(
+                        "[MateLauncher] Minecraft menu class detected: " + className
+                );
             }
 
             return null;
