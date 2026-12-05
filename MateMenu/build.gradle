@@ -16,8 +16,10 @@ dependencies {
 }
 
 java {
+    java {
     sourceCompatibility = JavaVersion.VERSION_8
     targetCompatibility = JavaVersion.VERSION_8
+    }
 }
 
 tasks.named('shadowJar') {
