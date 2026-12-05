@@ -24,12 +24,16 @@ public class MateMenuScreen extends Screen {
             String label,
             int x,
             int y,
-            int width,
-            int height,
+            int buttonWidth,
+            int buttonHeight,
             Runnable action
     ) {
         addRenderableWidget(new AbstractWidget(
-                x, y, width, height, Component.literal(label)
+                x,
+                y,
+                buttonWidth,
+                buttonHeight,
+                Component.literal(label)
         ) {
             @Override
             protected void renderWidget(
@@ -45,14 +49,18 @@ public class MateMenuScreen extends Screen {
                         : 0xFFDB741F;
 
                 graphics.fill(
-                        getX(), getY(),
-                        getX() + width, getY() + height,
+                        getX(),
+                        getY(),
+                        getX() + width,
+                        getY() + height,
                         background
                 );
 
                 graphics.fill(
-                        getX(), getY(),
-                        getX() + 3, getY() + height,
+                        getX(),
+                        getY(),
+                        getX() + 3,
+                        getY() + height,
                         0xFFFFC078
                 );
 
@@ -69,7 +77,10 @@ public class MateMenuScreen extends Screen {
             protected void updateWidgetNarration(
                     NarrationElementOutput output
             ) {
-                output.add(NarratedElementType.TITLE, getMessage());
+                output.add(
+                        NarratedElementType.TITLE,
+                        getMessage()
+                );
             }
 
             @Override
@@ -96,14 +107,18 @@ public class MateMenuScreen extends Screen {
                 "SINGLEPLAYER",
                 left, top,
                 buttonWidth, buttonHeight,
-                () -> minecraft.setScreen(new SelectWorldScreen(this))
+                () -> minecraft.setScreen(
+                        new SelectWorldScreen(this)
+                )
         );
 
         addMateButton(
                 "MULTIPLAYER",
                 right, top,
                 buttonWidth, buttonHeight,
-                () -> minecraft.setScreen(new JoinMultiplayerScreen(this))
+                () -> minecraft.setScreen(
+                        new JoinMultiplayerScreen(this)
+                )
         );
 
         addMateButton(
@@ -111,7 +126,8 @@ public class MateMenuScreen extends Screen {
                 left, top + 40,
                 buttonWidth, buttonHeight,
                 () -> minecraft.gui.setOverlayMessage(
-                        Component.literal("COMING SOON"), false
+                        Component.literal("COMING SOON"),
+                        false
                 )
         );
 
@@ -120,7 +136,8 @@ public class MateMenuScreen extends Screen {
                 right, top + 40,
                 buttonWidth, buttonHeight,
                 () -> minecraft.gui.setOverlayMessage(
-                        Component.literal("COMING SOON"), false
+                        Component.literal("COMING SOON"),
+                        false
                 )
         );
 
@@ -129,7 +146,8 @@ public class MateMenuScreen extends Screen {
                 left, top + 80,
                 buttonWidth, buttonHeight,
                 () -> minecraft.gui.setOverlayMessage(
-                        Component.literal("MODS MENU COMING SOON"), false
+                        Component.literal("MODS MENU COMING SOON"),
+                        false
                 )
         );
 
@@ -142,8 +160,40 @@ public class MateMenuScreen extends Screen {
 
         addMateButton(
                 "JOIN OUR DISCORD",
-        graphics.fill(0, 0, width, 58, DARK);
-        graphics.fill(0, 56, width, 59, ORANGE);
+                center - 95,
+                top + 120,
+                190,
+                buttonHeight,
+                () -> Util.getPlatform().openUri(
+                        "https://discord.gg/wcNEvtkjWV"
+                )
+        );
+    }
+
+    @Override
+    public void render(
+            GuiGraphics graphics,
+            int mouseX,
+            int mouseY,
+            float partialTick
+    ) {
+        graphics.fill(
+                0, 0,
+                width, height,
+                0xFF18212B
+        );
+
+        graphics.fill(
+                0, 0,
+                width, 58,
+                DARK
+        );
+
+        graphics.fill(
+                0, 56,
+                width, 59,
+                ORANGE
+        );
 
         graphics.drawString(
                 font,
@@ -162,37 +212,11 @@ public class MateMenuScreen extends Screen {
         graphics.drawString(
                 font,
                 "MATE CLIENT",
-                width - 105, 23,
+                width - 105,
+                23,
                 0xFFCCCCCC
         );
-        JVersionList.Version versionInfo = Tools.getVersionInfo(versionId);
 
-String fabricMainClass = versionInfo.mainClass == null
-        ? ""
-        : versionInfo.mainClass.toLowerCase();
-
-if (versionId.toLowerCase().contains("fabric")
-        || fabricMainClass.contains("fabric")) {
-
-    File modsDir = new File(gamedir, "mods");
-
-    if (!modsDir.isDirectory() && !modsDir.mkdirs()) {
-        throw new IOException("Unable to create mods directory");
-    }
-
-    File mateMenuJar = new File(modsDir, "MateMenu-1.0.0.jar");
-
-    Tools.copyAssetFile(
-            activity,
-            "components/matemenu/MateMenu-1.0.0.jar",
-            mateMenuJar.getAbsolutePath(),
-            true
-    );
-
-    Log.i("MateLauncher", "MateMenu installed for Fabric");
-}
-
-        // Main title
         graphics.drawCenteredString(
                 font,
                 "MateLauncher",
@@ -209,10 +233,11 @@ if (versionId.toLowerCase().contains("fabric")
                 WHITE
         );
 
-        // Footer
         graphics.fill(
-                0, height - 27,
-                width, height,
+                0,
+                height - 27,
+                width,
+                height,
                 DARK
         );
 
@@ -232,7 +257,12 @@ if (versionId.toLowerCase().contains("fabric")
                 0xFFBBBBBB
         );
 
-        super.render(graphics, mouseX, mouseY, partialTick);
+        super.render(
+                graphics,
+                mouseX,
+                mouseY,
+                partialTick
+        );
     }
 
     @Override
