@@ -22,6 +22,9 @@ java {
 
 tasks.named('shadowJar') {
     archiveClassifier.set('')
+
+    relocate 'org.objectweb.asm', 'com.mate.launcher.shadow.asm'
+
     manifest {
         attributes(
             'Premain-Class': 'com.mate.launcher.MateMenu',
