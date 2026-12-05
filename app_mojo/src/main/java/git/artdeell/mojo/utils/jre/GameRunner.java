@@ -248,23 +248,7 @@ public class GameRunner {
 
         ArrayList<String> launchClassPath = new ArrayList<>(classpath.length);
         for(int i = 0; i < classpath.length; i++) {
-            File classpathEntry = classpath[i];
-            String entryPath = classpathEntry.getAbsolutePath();
-            if(!classpathEntry.exists()) {
-                Log.w("GameRunner", "Skipped classpath entry " + entryPath + " because it is missing");
-            }
-            launchClassPath.add(entryPath);
-            // Unreference the classpath entry to avoid retaining it on heap
-            classpath[i] = null;
-        }
-        launchClassPath.trimToSize();
-
-        List<String> javaArgList = new ArrayList<>();
-      
-        File mateMenuDir = new File(Tools.DIR_DATA, "matemenu");
-
-        Tools.copyAssetFile(
-                activity,
+            
                 "components/matemenu/MateMenu-1.0.0.jar",
                 mateMenuDir.getAbsolutePath(),
                 true
