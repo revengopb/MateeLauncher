@@ -642,13 +642,14 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         isInEditor = true;
     }
 
-    private void openLogOutput() {
+        private void openLogOutput() {
         loggerView.setVisibility(View.VISIBLE);
     }
 
     public void hideLoadingScreen() {
+    }
 
-            private void openQuickSettings() {
+    private void openQuickSettings() {
 
         if (mQuickSettingSideDialog == null) {
 
