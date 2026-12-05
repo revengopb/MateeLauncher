@@ -7,7 +7,7 @@
   "environment": "client",
   "entrypoints": {
     "client": [
-      "com.mate.launcher.MateMenuClient"
+      "com.mate.launcher.MateMenu"
     ]
   },
   "depends": {
