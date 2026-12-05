@@ -1,6 +1,5 @@
 plugins {
-    id 'java'
-    id 'com.gradleup.shadow' version '8.3.6'
+    id 'fabric-loom' version '1.9-SNAPSHOT'
 }
 
 group = 'com.mate.launcher'
@@ -11,33 +10,16 @@ base {
 }
 
 dependencies {
-    implementation 'org.ow2.asm:asm:9.7.1'
-    implementation 'org.ow2.asm:asm-commons:9.7.1'
+    minecraft 'com.mojang:minecraft:1.21.4'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.16.10'
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_1_8
-    targetCompatibility = JavaVersion.VERSION_1_8
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
 }
 
-tasks.named('shadowJar') {
-    archiveClassifier.set('')
-
-    relocate 'org.objectweb.asm', 'com.mate.launcher.shadow.asm'
-
-    manifest {
-        attributes(
-            'Premain-Class': 'com.mate.launcher.MateMenu',
-            'Can-Redefine-Classes': 'true',
-            'Can-Retransform-Classes': 'true'
-        )
-    }
-}
-
-tasks.named('jar') {
-    enabled = false
-}
-
-tasks.named('assemble') {
-    dependsOn tasks.named('shadowJar')
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
 }
