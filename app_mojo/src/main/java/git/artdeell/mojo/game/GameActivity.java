@@ -646,7 +646,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         loggerView.setVisibility(View.VISIBLE);
     }
 
-        private void openQuickSettings() {
+            private void openQuickSettings() {
 
         if (mQuickSettingSideDialog == null) {
 
@@ -682,14 +682,12 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         mQuickSettingSideDialog.appear(true);
     }
 
-                @Override
-                public void onResolutionChanged() {
+    public static void toggleMouse(Context ctx) {
+        if (Platform.isGrabbing()) return;
 
-                    launcherGL
-                                    mQuickSettingSideDialog = new QuickSettingSideDialog(
-                    this,
-                    mControlLayout
-            ) {
+        GameCursorView cursorView = Tools.getWeakReference(weakCursor);
+        if (cursorView == null) return;
+
         int toastString = 0;
 
         switch (cursorView.getVisibility()) {
@@ -709,8 +707,6 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             Toast.makeText(ctx, toastString, Toast.LENGTH_SHORT).show();
         }
     }
-
-    @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (isInEditor) {
             if (event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
