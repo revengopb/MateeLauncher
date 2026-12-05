@@ -79,7 +79,6 @@ public class GameRunner {
         }
         return false;
     }
-        }
 
     /**
      * Initialize OpenGL and do checks to see if the GPU of the device is affected by the render
@@ -381,13 +380,6 @@ public class GameRunner {
     }
 
     private static void addAuthlibInjectorArgs(List<String> javaArgList, Account account) {
-        String injectorUrl = account.authType.injectorUrl;
-        if(injectorUrl == null) return;
-        javaArgList.add("-javaagent:"+Tools.DIR_DATA+"/authlib-injector/authlib-injector.jar="+injectorUrl);
-
-        javaArgList.add("-javaagent:"+Tools.DIR_DATA+"/authlib-injector/authlib-injector.jar="+injectorUrl);
-    }
-
     private static void addNoBlocklistArgs(List<String> javaArgList) {
         if(!LauncherPreferences.PREF_DISABLE_BLOCKLIST) return;
         javaArgList.add("-javaagent:"+Tools.DIR_DATA+"/noblocklist/NoBlocklist-1.0-SNAPSHOT-all.jar");
