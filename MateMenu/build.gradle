@@ -34,3 +34,7 @@ tasks.named('shadowJar') {
 tasks.named('jar') {
     enabled = false
 }
+
+tasks.named('assemble') {
+    dependsOn tasks.named('shadowJar')
+}
