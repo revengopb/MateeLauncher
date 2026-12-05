@@ -1,26 +1,30 @@
 plugins {
-    id 'fabric-loom' version "${loom_version}"
-    id 'maven-publish'
+    id 'java'
 }
 
-version = project.mod_version
-group = project.maven_group
+group = 'com.mate.launcher'
+version = '1.0.0'
 
 base {
-    archivesName = project.archives_base_name
+    archivesName = 'MateMenu'
 }
 
 dependencies {
-    minecraft "com.mojang:minecraft:${minecraft_version}"
-    mappings "net.fabricmc:yarn:${minecraft_version}+build.8:v2"
-    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:0.119.2+1.21.4"
+    implementation 'org.ow2.asm:asm:9.7.1'
+    implementation 'org.ow2.asm:asm-commons:9.7.1'
 }
 
-processResources {
-    inputs.property "version", project.version
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
 
-    filesMatching("fabric.mod.json") {
-        expand "version": project.version
+jar {
+    manifest {
+        attributes(
+            'Premain-Class': 'com.mate.launcher.MateMenu',
+            'Can-Redefine-Classes': 'true',
+            'Can-Retransform-Classes': 'true'
+        )
     }
 }
