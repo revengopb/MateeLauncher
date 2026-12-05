@@ -203,10 +203,15 @@ public class GameRunner {
                 throw new IOException("Unable to create mods directory");
             }
 
+                        File mateMenuJar = new File(
+                    modsDir,
+                    "MateMenu-1.0.0.jar"
+            );
+
             Tools.copyAssetFile(
                     activity,
                     "components/matemenu/MateMenu-1.0.0.jar",
-                    modsDir.getAbsolutePath(),
+                    mateMenuJar.getAbsolutePath(),
                     true
             );
 
