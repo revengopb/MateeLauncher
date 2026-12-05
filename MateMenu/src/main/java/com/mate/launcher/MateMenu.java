@@ -1,53 +1,33 @@
 package com.mate.launcher;
 
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.minecraft.client.gui.screen.TitleScreen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.text.Text;
+import java.lang.instrument.Instrumentation;
+import java.lang.instrument.ClassFileTransformer;
+import java.security.ProtectionDomain;
 
-public class MateMenu implements ClientModInitializer {
+public final class MateMenu {
 
-    @Override
-    public void onInitializeClient() {
+    private MateMenu() {
+    }
 
-        ScreenEvents.AFTER_INIT.register(
-            (client, screen, scaledWidth, scaledHeight) -> {
+    public static void premain(String agentArgs, Instrumentation instrumentation) {
+        instrumentation.addTransformer(new MateMenuTransformer(), false);
+    }
 
-                if (!(screen instanceof TitleScreen)) {
-                    return;
-                }
+    private static final class MateMenuTransformer implements ClassFileTransformer {
 
-                int centerX = scaledWidth / 2;
-                int buttonY = scaledHeight / 4 + 96;
-
-                ButtonWidget cosmetics = ButtonWidget.builder(
-                    Text.literal("Cosmetics"),
-                    button -> button.setMessage(
-                        Text.literal("COMING SOON")
-                    )
-                ).dimensions(
-                    centerX - 100,
-                    buttonY,
-                    200,
-                    20
-                ).build();
-
-                ButtonWidget store = ButtonWidget.builder(
-                    Text.literal("Store"),
-                    button -> button.setMessage(
-                        Text.literal("COMING SOON")
-                    )
-                ).dimensions(
-                    centerX - 100,
-                    buttonY + 24,
-                    200,
-                    20
-                ).build();
-
-                screen.addDrawableChild(cosmetics);
-                screen.addDrawableChild(store);
+        @Override
+        public byte[] transform(
+                ClassLoader loader,
+                String className,
+                Class<?> classBeingRedefined,
+                ProtectionDomain protectionDomain,
+                byte[] classfileBuffer
+        ) {
+            if (className == null || classfileBuffer == null) {
+                return null;
             }
-        );
+
+            return null;
+        }
     }
 }
