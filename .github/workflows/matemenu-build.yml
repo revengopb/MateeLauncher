@@ -1,0 +1,35 @@
+name: MateMenu Build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'MateMenu/**'
+      - '.github/workflows/matemenu-build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build MateMenu
+        run: ./gradlew -p MateMenu build
+
+      - name: Upload MateMenu JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: MateMenu-1.21.4
+          path: MateMenu/build/libs/*.jar
+          
