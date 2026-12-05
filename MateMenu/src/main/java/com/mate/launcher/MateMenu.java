@@ -1,42 +1,19 @@
 package com.mate.launcher;
 
-import java.lang.instrument.Instrumentation;
-import java.lang.instrument.ClassFileTransformer;
-import java.security.ProtectionDomain;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.minecraft.client.gui.screens.TitleScreen;
 
-public final class MateMenu {
+public final class MateMenu implements ClientModInitializer {
 
-    private MateMenu() {
-    }
+    @Override
+    public void onInitializeClient() {
+        System.out.println("[MateLauncher] Fabric menu initialized.");
 
-    public static void premain(String agentArgs, Instrumentation instrumentation) {
-        System.out.println("[MateLauncher] MateMenu Agent Loaded");
-
-        instrumentation.addTransformer(new MateMenuTransformer(), false);
-    }
-
-    private static final class MateMenuTransformer implements ClassFileTransformer {
-
-        @Override
-        public byte[] transform(
-                ClassLoader loader,
-                String className,
-                Class<?> classBeingRedefined,
-                ProtectionDomain protectionDomain,
-                byte[] classfileBuffer
-        ) {
-            if (className == null || classfileBuffer == null) {
-                return null;
+        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            if (screen instanceof TitleScreen) {
+                System.out.println("[MateLauncher] Minecraft title screen detected.");
             }
-
-            if (className.contains("TitleScreen")
-                    || className.contains("MainMenuScreen")) {
-                System.out.println(
-                        "[MateLauncher] Minecraft menu class detected: " + className
-                );
-            }
-
-            return null;
-        }
+        });
     }
 }
