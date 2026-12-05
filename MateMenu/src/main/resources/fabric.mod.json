@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "matemenu",
+  "version": "1.0.0",
+  "name": "MateLauncher Menu",
+  "description": "Built-in MateLauncher in-game main menu.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.mate.launcher.MateMenuClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "1.21.4",
+    "fabric-api": "*",
+    "java": ">=21"
+  }
+}
