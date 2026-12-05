@@ -1,7 +1,11 @@
 pluginManagement {
     repositories {
+        maven {
+            url = 'https://maven.fabricmc.net/'
+        }
         gradlePluginPortal()
         google()
+        mavenCentral()
     }
 }
 
@@ -11,12 +15,14 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
         maven { url "https://jitpack.io" }
+        maven { url "https://maven.fabricmc.net/" }
     }
 }
 
-rootProject.name='Matelauncher'
-include ':app_mojo'
+rootProject.name = 'Matelauncher'
 
+include ':app_mojo'
+include ':MateMenu'
 include ':forge_installer'
 include ':NoBlocklist'
 include ':glfw:jni_bindings'
