@@ -260,6 +260,22 @@ public class GameRunner {
         launchClassPath.trimToSize();
 
         List<String> javaArgList = new ArrayList<>();
+      
+        File mateMenuDir = new File(Tools.DIR_DATA, "matemenu");
+
+        Tools.copyAssetFile(
+                activity,
+                "components/matemenu/MateMenu-1.0.0.jar",
+                mateMenuDir.getAbsolutePath(),
+                true
+        );
+
+        File mateMenuAgent = new File(mateMenuDir, "MateMenu-1.0.0.jar");
+
+        if (mateMenuAgent.isFile()) {
+            javaArgList.add("-javaagent:" + mateMenuAgent.getAbsolutePath());
+            Log.i("MateLauncher", "MateMenu Agent added to Minecraft");
+        }
 
         if (versionInfo.logging != null && versionInfo.logging.client != null && versionInfo.logging.client.file != null) {
             String configFile = Tools.DIR_DATA + "/security/" + versionInfo.logging.client.file.id.replace("client", "log4j-rce-patch");
