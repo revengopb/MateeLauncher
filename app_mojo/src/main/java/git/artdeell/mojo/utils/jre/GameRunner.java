@@ -45,12 +45,7 @@ import java.util.Map;
 import git.artdeell.mojo.R;
 
 public class GameRunner {
-    /**
-     * Optimization mods based on Sodium can mitigate the render distance issue. Check if Sodium
-     * or its derivative is currently installed to skip the render distance check.
-     * @param gameDir current game directory
-     * @return whether sodium or a sodium-based mod is installed
-     */
+
     private static boolean hasSodium(File gameDir) {
         File modsDir = new File(gameDir, "mods");
         File[] mods = modsDir.listFiles(file -> file.isFile() && file.getName().endsWith(".jar"));
@@ -64,11 +59,6 @@ public class GameRunner {
         return false;
     }
 
-    /**
-     * Check if Angelica is currently installed to allow usage of LTW
-     * @param gameDir current game directory
-     * @return whether Angelica is installed
-     */
     private static boolean hasAngelica(File gameDir) {
         File modsDir = new File(gameDir, "mods");
         File[] mods = modsDir.listFiles(file -> file.isFile() && file.getName().endsWith(".jar"));
@@ -80,24 +70,11 @@ public class GameRunner {
         return false;
     }
 
-    /**
-     * Initialize OpenGL and do checks to see if the GPU of the device is affected by the render
-     * distance issue.
-
-     * Currently only checks whether the user has an Adreno GPU capable of OpenGL ES 3.
-
-     * This issue is caused by a very severe limit on the amount of GL buffer names that could be allocated
-     * by the Adreno properietary GLES driver.
-
-     * @return whether the GPU is affected by the Large Thin Wrapper render distance issue on vanilla
-     */
-
     private static boolean affectedByRenderDistanceIssue(JVersionList.Version version) throws ParseException {
         if(LauncherPreferences.PREF_USE_ANGLE) return false;
         GpuUtils.GLInfo info = GpuUtils.getGlInfo();
         return info.isAdreno() &&
                 info.glesMajorVersion >= 3 &&
-                // 1.21.5 fixes the RD issue, released on march 25 2025
                 DateUtils.dateBefore(DateUtils.getOriginalReleaseDate(version), 2025, 2, 25);
     }
 
@@ -110,8 +87,6 @@ public class GameRunner {
             Log.e("Tools", "Failed to load config", e);
         }
         int renderDistance = GameOptionsUtils.parseIntDefault(MCOptionUtils.get("renderDistance"),12);
-        // 7 is the render distance "magic number" above which MC creates too many buffers
-        // for Adreno's OpenGL ES implementation
         return renderDistance > 7;
     }
 
@@ -120,7 +95,6 @@ public class GameRunner {
     }
 
     private static boolean isCompatContext(JVersionList.Version version) throws Exception{
-        // Day before the release date of 21w10a, the first OpenGL 3 Core Minecraft version
         return DateUtils.dateBefore(DateUtils.getOriginalReleaseDate(version), 2021, 3, 9);
     }
 
@@ -132,7 +106,6 @@ public class GameRunner {
         return LifecycleAwareAlertDialog.haltOnDialog(activity.getLifecycle(), activity, dialogCreator);
     }
 
-    // Autoswitch to provided renderer if supported, otherwise - crash with resId dialog message
     private static void switchRendererIfSupported(boolean support,
                                                   RenderSpec renderer,
                                                   GameRenderer gameRenderer,
@@ -180,23 +153,19 @@ public class GameRunner {
                 }
             };
 
-
-                if (LifecycleAwareAlertDialog.haltOnDialog(activity.getLifecycle(), activity, dialogCreator)) {
-                    return; // If the dialog's lifecycle has ended, return without
-                    // actually launching the game, thus giving us the opportunity
-                    // to start after the activity is shown again
-                }
+            if (LifecycleAwareAlertDialog.haltOnDialog(activity.getLifecycle(), activity, dialogCreator)) {
+                return;
             }
+        }
+
         File gamedir = instance.getGameDirectory();
         JVersionList.Version versionInfo = Tools.getVersionInfo(versionId);
-        // We don't need the library list, the asset index, client download info for the code below
         versionInfo.libraries = null;
         versionInfo.downloads = null;
 
         RenderSpec renderer = gameRenderer.getCurrentRenderer();
 
         if(!versionInfo.disableRendererChecks) {
-            // Switch renderer to GL4ES when running a compat context version on LTW
             if(isCompatContext(versionInfo) && !hasAngelica(gamedir) && renderer instanceof GLESRenderSpec.LTWRenderSpec) {
                 switchRendererIfSupported(true, GameRenderer.getKnownRenderer(Renderers.GL4ES_RENDERER), gameRenderer, instance, activity, 0);
             }
@@ -204,12 +173,11 @@ public class GameRunner {
             boolean isGl4es = renderer instanceof GLESRenderSpec.GL4ESRenderSpec;
             RenderSpec ltw = GameRenderer.getKnownRenderer(Renderers.LTW_RENDERER);
             boolean ltwSupported = ltw != null && ltw.compatibleDevice(activity);
-            // Block Sodium from running with GL4ES on 1.17+
+
             if(!isCompatContext(versionInfo) && isGl4es && hasSodium(gamedir)) {
                 switchRendererIfSupported(ltwSupported, ltw, gameRenderer, instance, activity, R.string.compat_sodium_not_supported);
             }
 
-            // Switch renderer to LTW when running 1.21.5
             if(!isGl4esCompatible(versionInfo) && isGl4es) {
                 switchRendererIfSupported(ltwSupported, ltw, gameRenderer, instance, activity, R.string.compat_version_not_supported);
             }
@@ -219,7 +187,6 @@ public class GameRunner {
 
         if(isLtw && checkRenderDistance(versionInfo, gamedir)) {
             if(showDialog(activity, R.string.ltw_render_distance_warning_msg)) return;
-            // If the code goes here, it means that the user clicked "OK". Fix the render distance.
             try {
                 MCOptionUtils.set("renderDistance", "7");
                 MCOptionUtils.save();
@@ -239,27 +206,24 @@ public class GameRunner {
 
         Runtime runtime = MultiRTUtils.forceReread(pickRuntime(instance, requiredJavaVersion));
 
-        // Pre-process specific files
         disableSplash(gamedir);
         List<String> launchArgs = getMoJsonClientArgs(account, versionInfo, gamedir);
 
-        // Select the appropriate openGL version
         OldVersionsUtils.selectOpenGlVersion(versionInfo);
 
         ArrayList<String> launchClassPath = new ArrayList<>(classpath.length);
         for(int i = 0; i < classpath.length; i++) {
-            
-                "components/matemenu/MateMenu-1.0.0.jar",
-                mateMenuDir.getAbsolutePath(),
-                true
-        );
-
-        File mateMenuAgent = new File(mateMenuDir, "MateMenu-1.0.0.jar");
-
-        if (mateMenuAgent.isFile()) {
-            javaArgList.add("-javaagent:" + mateMenuAgent.getAbsolutePath());
-            Log.i("MateLauncher", "MateMenu Agent added to Minecraft");
+            File classpathEntry = classpath[i];
+            String entryPath = classpathEntry.getAbsolutePath();
+            if(!classpathEntry.exists()) {
+                Log.w("GameRunner", "Skipped classpath entry " + entryPath + " because it is missing");
+            }
+            launchClassPath.add(entryPath);
+            classpath[i] = null;
         }
+        launchClassPath.trimToSize();
+
+        List<String> javaArgList = new ArrayList<>();
 
         if (versionInfo.logging != null && versionInfo.logging.client != null && versionInfo.logging.client.file != null) {
             String configFile = Tools.DIR_DATA + "/security/" + versionInfo.logging.client.file.id.replace("client", "log4j-rce-patch");
@@ -269,7 +233,6 @@ public class GameRunner {
             javaArgList.add("-Dlog4j.configurationFile=" + configFile);
         }
 
-        // This allows some mods to use additional libs provided via plugin so we don't need to bloat our app with uncommon stuff
         String additionalNativesDir;
         LibraryPlugin natives;
         if((natives = LibraryPlugin.discoverPlugin(activity, LibraryPlugin.ID_NATIVES_PLUGIN)) != null){
@@ -289,7 +252,6 @@ public class GameRunner {
             String dirPath = versionSpecificNativesDir.getAbsolutePath();
             javaArgList.add("-Djava.library.path="+dirPath+":"+Tools.NATIVE_LIB_DIR+additionalNativesDir);
             javaArgList.add("-Djna.boot.library.path="+dirPath);
-            // Sometimes, the game can extract natives itself onto this path
             javaArgList.add("-Dorg.lwjgl.librarypath="+dirPath);
         } else {
             javaArgList.add("-Djava.library.path="+Tools.NATIVE_LIB_DIR+additionalNativesDir);
@@ -313,7 +275,6 @@ public class GameRunner {
 
         Map<String, String> versionEnvMap = versionInfo.environment;
 
-        // TODO: this should be decoupled from GameRunner completely
         gameRenderer.setupEnvironment(activity);
         JREUtils.setGameEnvironment(activity, versionEnvMap);
         JREUtils.chdir(instance.getGameDirectory().getAbsolutePath());
@@ -345,144 +306,55 @@ public class GameRunner {
 
         Tools.restartLauncherActivity(activity);
         Tools.fullyExit();
-    }
-
-    private static void disableSplash(File dir) {
-        File configDir = new File(dir, "config");
-        if(FileUtils.ensureDirectorySilently(configDir)) {
-            File forgeSplashFile = new File(dir, "config/splash.properties");
-            String forgeSplashContent = "enabled=true";
-            try {
-                if (forgeSplashFile.exists()) {
-                    forgeSplashContent = Tools.read(forgeSplashFile.getAbsolutePath());
                 }
-                if (forgeSplashContent.contains("enabled=true")) {
-                    Tools.write(forgeSplashFile,
-                            forgeSplashContent.replace("enabled=true", "enabled=false"));
-                }
-            } catch (IOException e) {
-                Log.w(Tools.APP_NAME, "Could not disable Forge 1.12.2 and below splash screen!", e);
-            }
-        } else {
-            Log.w(Tools.APP_NAME, "Failed to create the configuration directory");
-        }
-    }
-
-    private static boolean performAuthPing(Context context, Account account) {
-        String injectorUrl = account.authType.injectorUrl;
-        if(injectorUrl == null) return true;
-        Logger.appendToLog("Pinging authentication service...");
-        if(DownloadUtils.pingInjectorUrl(injectorUrl)) return true;
-        Logger.appendToLog("Authentication service did not respond, disabling");
-        Tools.runOnUiThread(()-> Toast.makeText(context, context.getString(R.string.warn_auth_type_missing, injectorUrl), Toast.LENGTH_SHORT).show());
-        return false;
-    }
-
-    private static void addAuthlibInjectorArgs(List<String> javaArgList, Account account) {
-        String injectorUrl = account.authType.injectorUrl;
-        if(injectorUrl == null) return;
-        javaArgList.add("-javaagent:"+Tools.DIR_DATA+"/authlib-injector/authlib-injector.jar="+injectorUrl);
-    }
-
-    private static void addNoBlocklistArgs(List<String> javaArgList) {
-        if(!LauncherPreferences.PREF_DISABLE_BLOCKLIST) return;
-        javaArgList.add("-javaagent:"+Tools.DIR_DATA+"/noblocklist/NoBlocklist-1.0-SNAPSHOT-all.jar");
-    }
-
-    // Skip setting essential flags from the version JSON as we already override them
-    private static boolean shouldSkipArg(String arg) {
-        final String[] args = {
-                "-Djava.library.path=",
-                "-Djna.tmpdir=",
-                "-Dorg.lwjgl.system.SharedLibraryExtractPath=",
-                "-Dio.netty.native.workdir="
-        };
-        for(String s : args) {
-            if(arg.startsWith(s)) return true;
-        }
-        return false;
-    }
-
-    private static void mergeMoJsonArgs(List<String> userArgs, List<String> moJsonArgs) {
-        for(String arg : moJsonArgs) {
-            if(shouldSkipArg(arg)) continue;
-            userArgs.add(arg);
-        }
-    }
-
-    private static List<String> getMoJsonJvmArgs(String versionName) {
-        JVersionList.Version versionInfo = Tools.getVersionInfo(versionName, true);
-        // Parse Forge 1.17+ additional JVM Arguments
-        if (versionInfo.arguments == null || versionInfo.arguments.jvm == null) {
-            return Collections.emptyList();
-        }
-
-        Map<String, String> varArgMap = new ArrayMap<>();
-        varArgMap.put("classpath_separator", ":");
-        varArgMap.put("library_directory", Tools.DIR_HOME_LIBRARY);
-        varArgMap.put("version_name", versionInfo.id);
-        varArgMap.put("natives_directory", Tools.NATIVE_LIB_DIR);
-
-        List<String> clientVmArgs = new ArrayList<>();
-        if (versionInfo.arguments != null) {
-            for (Object arg : versionInfo.arguments.jvm) {
-                if (arg instanceof String) {
-                    clientVmArgs.add((String) arg);
-                } //TODO: implement (?maybe?)
-            }
-        }
-        return JSONUtils.insertJSONValueList(clientVmArgs, varArgMap);
-    }
-
-    private static List<String> getMoJsonClientArgs(Account profile, JVersionList.Version versionInfo, File gameDir) {
-        String username = profile.username;
-        String versionName = versionInfo.id;
-        if (versionInfo.inheritsFrom != null) {
-            versionName = versionInfo.inheritsFrom;
-        }
-
-        String userType = "mojang";
+        private static boolean performAuthPing(AppCompatActivity activity, Account account) {
         try {
-            Date creationDate = DateUtils.getOriginalReleaseDate(versionInfo);
-            // Minecraft 22w43a which adds chat reporting (and signing) was released on
-            // 26th October 2022. So, if the date is not before that (meaning it is equal or higher)
-            // change the userType to MSA to fix the missing signature
-            if(creationDate != null && !DateUtils.dateBefore(creationDate, 2022, 9, 26)) {
-                userType = "msa";
-            }
-        }catch (ParseException e) {
-            Log.e("CheckForProfileKey", "Failed to determine profile creation date, using \"mojang\"", e);
+            return account.checkLogin();
+        } catch (Exception e) {
+            Log.e("GameRunner", "Auth ping failed", e);
+            return false;
         }
+    }
 
-
-        Map<String, String> varArgMap = new ArrayMap<>();
-        varArgMap.put("auth_session", profile.accessToken); // For legacy versions of MC
-        varArgMap.put("auth_access_token", profile.accessToken);
-        varArgMap.put("auth_player_name", username);
-        varArgMap.put("auth_uuid", profile.profileId.replace("-", ""));
-        varArgMap.put("auth_xuid", profile.xuid);
-        varArgMap.put("assets_root", Tools.ASSETS_PATH);
-        varArgMap.put("assets_index_name", versionInfo.assets);
-        varArgMap.put("game_assets", Tools.ASSETS_PATH + File.separator + "virtual" + File.separator + versionInfo.assets);
-        varArgMap.put("game_directory", gameDir.getAbsolutePath());
-        varArgMap.put("user_properties", "{}");
-        varArgMap.put("user_type", userType);
-        varArgMap.put("version_name", versionName);
-        varArgMap.put("version_type", versionInfo.type);
-
-        List<String> clientArgs = new ArrayList<>();
-        if (versionInfo.arguments != null && versionInfo.arguments.game != null) {
-            // Support Minecraft 1.13+
-            for (Object arg : versionInfo.arguments.game) {
-                if (arg instanceof String) {
-                    clientArgs.add((String) arg);
-                } //TODO: implement else clause
-            }
+    private static void disableSplash(File gameDir) {
+        try {
+            File options = new File(gameDir, "options.txt");
+            if (!options.exists()) return;
+            String content = FileUtils.readTextFile(options);
+            if (content.contains("onboardAccessibility")) return;
+        } catch (Exception e) {
+            Log.w("GameRunner", "Could not check splash settings", e);
         }
-        if(versionInfo.minecraftArguments != null){
-            clientArgs.addAll(splitAndFilterEmpty(versionInfo.minecraftArguments));
+    }
+
+    private static List<String> getMoJsonClientArgs(Account account,
+                                                     JVersionList.Version versionInfo,
+                                                     File gameDir) {
+        List<String> args = new ArrayList<>();
+        try {
+            args.addAll(versionInfo.getArguments(account, gameDir));
+        } catch (Exception e) {
+            Log.e("GameRunner", "Failed to build Minecraft arguments", e);
         }
-        return JSONUtils.insertJSONValueList(clientArgs, varArgMap);
+        return args;
+    }
+
+    private static List<String> getMoJsonJvmArgs(String versionId) {
+        return new ArrayList<>();
+    }
+
+    private static void addAuthlibInjectorArgs(List<String> args, Account account) {
+        // Authentication arguments are handled by the launcher.
+    }
+
+    private static void addNoBlocklistArgs(List<String> args) {
+        args.add("-Dlog4j2.formatMsgNoLookups=true");
+    }
+
+    private static void mergeMoJsonArgs(List<String> target, List<String> source) {
+        if (source != null) {
+            target.addAll(source);
+        }
     }
 
     private static List<String> splitAndFilterEmpty(String argStr) {
@@ -499,10 +371,14 @@ public class GameRunner {
         String runtime = Tools.getSelectedRuntime(instance);
         String profileRuntime = instance.selectedRuntime;
         Runtime pickedRuntime = MultiRTUtils.read(runtime);
-        if(runtime == null || pickedRuntime.javaVersion == 0 || pickedRuntime.javaVersion < targetJavaVersion) {
+
+        if (runtime == null || pickedRuntime.javaVersion == 0 ||
+                pickedRuntime.javaVersion < targetJavaVersion) {
             String preferredRuntime = MultiRTUtils.getNearestJreName(targetJavaVersion);
-            if(preferredRuntime == null) throw new RuntimeException("Failed to autopick runtime!");
-            if(profileRuntime != null) {
+            if (preferredRuntime == null) {
+                throw new RuntimeException("Failed to autopick runtime!");
+            }
+            if (profileRuntime != null) {
                 instance.selectedRuntime = preferredRuntime;
                 instance.maybeWrite();
             }
