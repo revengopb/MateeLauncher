@@ -5,6 +5,8 @@ on:
   push:
     paths:
       - 'MateMenu/**'
+      - 'settings.gradle'
+      - 'gradle.properties'
       - '.github/workflows/matemenu-build.yml'
 
 jobs:
@@ -24,8 +26,8 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build MateMenu
-        run: ./gradlew -p MateMenu build
+      - name: Build MateMenu from root
+        run: ./gradlew :MateMenu:build
 
       - name: Upload MateMenu JAR
         uses: actions/upload-artifact@v4
