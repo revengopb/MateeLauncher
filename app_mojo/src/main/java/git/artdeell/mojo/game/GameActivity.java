@@ -646,6 +646,8 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         loggerView.setVisibility(View.VISIBLE);
     }
 
+    public void hideLoadingScreen() {
+
             private void openQuickSettings() {
 
         if (mQuickSettingSideDialog == null) {
