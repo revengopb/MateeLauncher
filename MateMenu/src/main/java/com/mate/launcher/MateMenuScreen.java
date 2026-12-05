@@ -142,31 +142,6 @@ public class MateMenuScreen extends Screen {
 
         addMateButton(
                 "JOIN OUR DISCORD",
-                center - 95,
-                top + 125,
-                190,
-                buttonHeight,
-                () -> Util.getPlatform().openUri(
-                        "https://discord.gg/wcNEvtkjWV"
-                )
-        );
-    }
-
-    @Override
-    public void render(
-            GuiGraphics graphics,
-            int mouseX,
-            int mouseY,
-            float partialTick
-    ) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
-
-        graphics.fill(
-                0, 0, width, height,
-                0x88000000
-        );
-
-        // Top header
         graphics.fill(0, 0, width, 58, DARK);
         graphics.fill(0, 56, width, 59, ORANGE);
 
