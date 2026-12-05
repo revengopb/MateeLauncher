@@ -1,6 +1,5 @@
 package git.artdeell.mojo.game;
 
-
 import static git.artdeell.mojo.Tools.dialogForceClose;
 import static git.artdeell.mojo.game.platform.Platform.PLATFORM;
 import static git.artdeell.mojo.prefs.LauncherPreferences.PREF_ENABLE_GYRO;
@@ -97,7 +96,6 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     private GyroControl mGyroControl = null;
     private ControlLayout mControlLayout;
     private HotbarView mHotbarView;
-    private View mLoadingScreen;
     private GameRenderer mGameRenderer;
 
     Instance instance;
@@ -322,7 +320,6 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         touchCharInput = findViewById(R.id.mainTouchCharInput);
         mDrawerPullButton = findViewById(R.id.drawer_button);
         mHotbarView = findViewById(R.id.hotbar_view);
-        mLoadingScreen = findViewById(R.id.main_loading_screen);
     }
 
     @Override
@@ -372,7 +369,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
         if(mGyroControl != null) mGyroControl.updateOrientation();
         // Layout resize is practically guaranteed on a configuration change, and `onConfigurationChanged`
-        // does not implicitly start a layout. So, request a layout and expect the screen dimensions to be valid after the]
+        // does not implicitly start a layout. So, request a layout and expect the screen dimensions to be valid after the
         // post.
         if(mControlLayout == null) return;
         mControlLayout.requestLayout();
@@ -383,18 +380,18 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         });
     }
 
-    
-   @Override
-protected void onPostResume() {
-    super.onPostResume();
+    @Override
+    protected void onPostResume() {
+        super.onPostResume();
 
-    if (launcherGLView != null) {
-        Tools.MAIN_HANDLER.postDelayed(
-            () -> launcherGLView.refreshSize(),
-            500
-        );
+        if (launcherGLView != null) {
+            Tools.MAIN_HANDLER.postDelayed(
+                () -> launcherGLView.refreshSize(),
+                500
+            );
+        }
     }
-}
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -430,6 +427,7 @@ protected void onPostResume() {
     }
 
     boolean isInEditor;
+
     private void openCustomControls() {
         if(ingameControlsEditorListener == null || ingameControlsEditorArrayAdapter == null) return;
 
@@ -482,118 +480,4 @@ protected void onPostResume() {
             case View.GONE:
             case View.INVISIBLE:
                 toastString = R.string.control_mouseon;
-                cursorView.setVisibility(View.VISIBLE);
-                break;
-            case View.VISIBLE:
-                toastString = R.string.control_mouseoff;
-                cursorView.setVisibility(View.GONE);
-                break;
-        }
-
-        if(toastString != 0) Toast.makeText(ctx, toastString, Toast.LENGTH_SHORT).show();
-    }
-
-    @Override
-    public boolean dispatchKeyEvent(KeyEvent event) {
-        if(isInEditor) {
-            if(event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
-                if(event.getAction() == KeyEvent.ACTION_DOWN) mControlLayout.askToExit(this);
-                return true;
-            }
-            return super.dispatchKeyEvent(event);
-        }
-        boolean handleEvent;
-        if(!(handleEvent = launcherGLView.processKeyEvent(event))) {
-            if (event.getKeyCode() == KeyEvent.KEYCODE_BACK && !touchCharInput.isEnabled()) {
-                if(event.getAction() != KeyEvent.ACTION_UP) return true; // We eat it anyway
-                CallbackBridge.sendKeyPress(KeyEvent.KEYCODE_ESCAPE);
-                return true;
-            }
-        }
-        return handleEvent;
-    }
-
-    public static void switchKeyboardState(boolean panning) {
-        if(touchCharInput != null) {
-            touchCharInput.switchKeyboardState();
-            GameActivity.mForcedPanningHeight = panning ? -1 : 0;
-        }
-    }
-    public static void toggleKeyboardState(boolean state, int panningHeight) {
-        if(touchCharInput != null) {
-            touchCharInput.setKeyboardState(state);
-            GameActivity.mForcedPanningHeight = panningHeight;
-        }
-    }
-
-    public void hideLoadingScreen(){
-        if(mLoadingScreen == null) return;
-        ((TextView) mLoadingScreen.findViewById(R.id.main_loading_screen_text)).setText(getString(R.string.loading_screen_booted, PLATFORM.backendName()));
-        mLoadingScreen.animate()
-                .alpha(0f)
-                .setDuration(300)
-                .withEndAction(() -> {
-                    ((ViewGroup) mLoadingScreen.getParent()).removeView(mLoadingScreen);
-                    mLoadingScreen = null;
-                })
-                .start();
-    }
-
-    @Override
-    public void onClickedMenu() {
-        drawerLayout.openDrawer(navDrawer);
-        navDrawer.requestLayout();
-    }
-
-    @Override
-    public void exitEditor() {
-        try {
-            mControlLayout.loadLayout((CustomControls)null);
-            mControlLayout.setModifiable(false);
-            System.gc();
-            mControlLayout.loadLayout(instance.getLaunchControls());
-            mDrawerPullButton.setVisibility(mControlLayout.hasMenuButton() ? View.GONE : View.VISIBLE);
-        } catch (Exception e) {
-            Tools.showError(this,e);
-        }
-
-        navDrawer.setAdapter(gameActionArrayAdapter);
-        navDrawer.setOnItemClickListener(gameActionClickListener);
-        isInEditor = false;
-    }
-
-    @Override
-    public void onServiceConnected(ComponentName name, IBinder service) {
-        GameService.LocalBinder localBinder = (GameService.LocalBinder) service;
-        mServiceBinder = localBinder;
-        launcherGLView.start(localBinder.isActive);
-        localBinder.isActive = true;
-    }
-
-    @Override
-    public void onServiceDisconnected(ComponentName name) {
-
-    }
-
-    /*
-     * Android 14 (or some devices, at least) seems to dispatch the the captured mouse events as trackball events
-     * due to a bug(?) somewhere(????)
-     */
-    @RequiresApi(api = Build.VERSION_CODES.O)
-    private boolean checkCaptureDispatchConditions(MotionEvent event) {
-        int eventSource = event.getSource();
-        // On my device, the mouse sends events as a relative mouse device.
-        // Not comparing with == here because apparently `eventSource` is a mask that can
-        // sometimes indicate multiple sources, like in the case of InputDevice.SOURCE_TOUCHPAD
-        // (which is *also* an InputDevice.SOURCE_MOUSE when controlling a cursor)
-        return (eventSource & InputDevice.SOURCE_MOUSE_RELATIVE) != 0 ||
-                (eventSource & InputDevice.SOURCE_MOUSE) != 0;
-    }
-
-    @Override
-    public boolean dispatchTrackballEvent(MotionEvent ev) {
-        if(Tools.isAndroid8OrHigher() && checkCaptureDispatchConditions(ev))
-            return launcherGLView.dispatchCapturedPointerEvent(ev);
-        else return super.dispatchTrackballEvent(ev);
-    }
-}
+                cursorView.setVi
