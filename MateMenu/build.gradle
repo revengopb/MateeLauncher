@@ -1,5 +1,6 @@
 plugins {
     id 'java'
+    id 'com.gradleup.shadow' version '8.3.6'
 }
 
 group = 'com.mate.launcher'
@@ -15,11 +16,12 @@ dependencies {
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_1_8
-    targetCompatibility = JavaVersion.VERSION_1_8
+    sourceCompatibility = JavaVersion.VERSION_8
+    targetCompatibility = JavaVersion.VERSION_8
 }
 
-jar {
+tasks.named('shadowJar') {
+    archiveClassifier.set('')
     manifest {
         attributes(
             'Premain-Class': 'com.mate.launcher.MateMenu',
@@ -27,4 +29,8 @@ jar {
             'Can-Retransform-Classes': 'true'
         )
     }
+}
+
+tasks.named('jar') {
+    enabled = false
 }
