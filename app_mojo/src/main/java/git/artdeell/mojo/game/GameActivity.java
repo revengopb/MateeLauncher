@@ -690,39 +690,6 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
                     this,
                     mControlLayout
             ) {
-                @Override
-                public void onResolutionChanged() {
-                    launcherGLView.refreshSize();
-                    mHotbarView.onResolutionChanged();
-                }
-
-                @Override
-                public void onGyroStateChanged() {
-                    mGyroControl.updateOrientation();
-
-                    if (PREF_ENABLE_GYRO) {
-                        mGyroControl.enable();
-                    } else {
-                        mGyroControl.disable();
-                    }
-                }
-
-                @Override
-                public void onButtonTransparencyChanged() {
-                    mControlLayout.updateButtonOpacity();
-                }
-            };
-        }
-
-        mQuickSettingSideDialog.appear(true);
-    }
-
-    public static void toggleMouse(Context ctx) {
-        if (Platform.isGrabbing()) return;
-
-        GameCursorView cursorView = Tools.getWeakReference(weakCursor);
-        if (cursorView == null) return;
-
         int toastString = 0;
 
         switch (cursorView.getVisibility()) {
