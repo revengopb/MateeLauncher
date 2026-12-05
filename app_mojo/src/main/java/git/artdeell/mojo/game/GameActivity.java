@@ -646,7 +646,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         loggerView.setVisibility(View.VISIBLE);
     }
 
-    private void openQuickSettings() {
+        private void openQuickSettings() {
 
         if (mQuickSettingSideDialog == null) {
 
@@ -654,6 +654,33 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
                     this,
                     mControlLayout
             ) {
+
+                @Override
+                public void onResolutionChanged() {
+                    launcherGLView.refreshSize();
+                    mHotbarView.onResolutionChanged();
+                }
+
+                @Override
+                public void onGyroStateChanged() {
+                    mGyroControl.updateOrientation();
+
+                    if (PREF_ENABLE_GYRO) {
+                        mGyroControl.enable();
+                    } else {
+                        mGyroControl.disable();
+                    }
+                }
+
+                @Override
+                public void onButtonTransparencyChanged() {
+                    mControlLayout.updateButtonOpacity();
+                }
+            };
+        }
+
+        mQuickSettingSideDialog.appear(true);
+    }
 
                 @Override
                 public void onResolutionChanged() {
