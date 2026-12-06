@@ -10,10 +10,6 @@ import static git.artdeell.mojo.CallbackBridge.windowWidth;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
-import android.content.Intent;
-import android.content.SharedPreferences;
-import android.graphics.Color;
-import android.net.Uri;
 import android.os.Build;
 import android.util.AttributeSet;
 import android.util.Log;
@@ -23,12 +19,8 @@ import android.view.MotionEvent;
 import android.view.Surface;
 import android.view.View;
 import android.widget.FrameLayout;
-import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.RequiresApi;
-import androidx.core.view.GravityCompat;
-import androidx.drawerlayout.widget.DrawerLayout;
 
 import git.artdeell.mojo.CallbackBridge;
 import git.artdeell.mojo.Tools;
@@ -91,7 +83,6 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
         super.onFinishInflate();
         mCursorView = findViewById(R.id.main_cursorview);
         Platform.setCursorImplementor(mCursorView);
-        setupMateLauncherUI();
     }
 
     @RequiresApi(api = Build.VERSION_CODES.O)
@@ -112,32 +103,6 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
         this.addView(mSurface);
         this.mCursorView.bringToFront();
         this.requestFocus();
-
-        View root = getRootView();
-        if (root != null) {
-            View overlay = root.findViewById(R.id.matelauncher_overlay);
-            if (overlay != null) {
-                overlay.setBackgroundColor(Color.parseColor("#0D0E10"));
-                overlay.setAlpha(1f);
-                overlay.setClickable(true);
-                overlay.setVisibility(View.VISIBLE);
-                overlay.bringToFront();
-            }
-        }
-    }
-
-    private void enterGameFromOverlay(View overlay, String modeLabel) {
-        if (overlay != null) {
-            overlay.setVisibility(View.GONE);
-        }
-        if (mSurface != null) {
-            mSurface.bringToFront();
-        }
-        if (mCursorView != null) {
-            mCursorView.bringToFront();
-        }
-        requestFocus();
-        Toast.makeText(getContext(), modeLabel, Toast.LENGTH_SHORT).show();
     }
 
     /**
@@ -415,164 +380,5 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
     }
     public SurfaceProvider getSurfaceProvider() {
         return mSurfaceProvider;
-    }
-
-    private String resolvePlayerUsername() {
-        try {
-            Context ctx = getContext();
-            if (ctx != null) {
-                SharedPreferences prefs = ctx.getSharedPreferences(
-                        ctx.getPackageName() + "_preferences", Context.MODE_PRIVATE);
-                String[] keys = {"player_name", "username", "mc_username", "account_name", "default_profile"};
-                for (String key : keys) {
-                    String val = prefs.getString(key, null);
-                    if (val != null && !val.trim().isEmpty()) {
-                        return val.trim();
-                    }
-                }
-            }
-        } catch (Exception ignored) {
-        }
-        return "RevengOp";
-    }
-
-    private View findByName(View root, String... idNames) {
-        if (root == null || getContext() == null) return null;
-        String pkg = getContext().getPackageName();
-        for (String name : idNames) {
-            int resId = getResources().getIdentifier(name, "id", pkg);
-            if (resId != 0) {
-                View found = root.findViewById(resId);
-                if (found != null) return found;
-            }
-        }
-        return null;
-    }
-
-    private void setupMateLauncherUI() {
-        View root = getRootView();
-        if (root == null) return;
-
-        View overlay = root.findViewById(R.id.matelauncher_overlay);
-        if (overlay == null) return;
-
-        overlay.setBackgroundColor(Color.parseColor("#0D0E10"));
-        overlay.setAlpha(1f);
-        overlay.setClickable(true);
-
-        TextView tvUsername = overlay.findViewById(R.id.mate_tv_username);
-        if (tvUsername != null) {
-            tvUsername.setText(resolvePlayerUsername());
-        }
-
-        View btnQuit = overlay.findViewById(R.id.mate_btn_quit);
-        if (btnQuit != null) {
-            btnQuit.setOnClickListener(v -> {
-                overlay.setVisibility(View.GONE);
-                if (getContext() instanceof Activity) {
-                    ((Activity) getContext()).finishAffinity();
-                }
-            });
-        }
-
-        View btnSingle = overlay.findViewById(R.id.mate_btn_singleplayer);
-        if (btnSingle != null) {
-            btnSingle.setOnClickListener(v -> enterGameFromOverlay(overlay, "Entering Singleplayer..."));
-        }
-
-        View btnMulti = overlay.findViewById(R.id.mate_btn_multiplayer);
-        if (btnMulti != null) {
-            btnMulti.setOnClickListener(v -> enterGameFromOverlay(overlay, "Entering Multiplayer..."));
-        }
-
-        View btnCosmetics = overlay.findViewById(R.id.mate_btn_cosmetics);
-        if (btnCosmetics != null) {
-            btnCosmetics.setOnClickListener(v ->
-                    Toast.makeText(getContext(), "Cosmetics coming soon", Toast.LENGTH_SHORT).show());
-        }
-
-        View btnMods = overlay.findViewById(R.id.mate_btn_mods);
-        if (btnMods != null) {
-            btnMods.setOnClickListener(v ->
-                    Toast.makeText(getContext(), "Mods manager ready", Toast.LENGTH_SHORT).show());
-        }
-
-        View btnStore = overlay.findViewById(R.id.mate_btn_store);
-        if (btnStore != null) {
-            btnStore.setOnClickListener(v -> openExternalUrl("https://example.com"));
-        }
-
-        View discordCard = overlay.findViewById(R.id.mate_discord_card);
-        if (discordCard != null) {
-            discordCard.setOnClickListener(v -> openExternalUrl("https://discord.gg/yourinvite"));
-        }
-
-        View btnSettings = overlay.findViewById(R.id.mate_btn_settings);
-        if (btnSettings != null) {
-            btnSettings.setOnClickListener(v -> {
-                View drawer = root.findViewById(R.id.main_drawer_options);
-                if (drawer instanceof DrawerLayout) {
-                    ((DrawerLayout) drawer).openDrawer(GravityCompat.END);
-                }
-            });
-        }
-
-        View btnGrid = findByName(overlay, "mate_btn_grid", "mate_top_grid", "mate_btn_quick_mods");
-        if (btnGrid != null) {
-            btnGrid.setOnClickListener(v ->
-                    Toast.makeText(getContext(), "Quick Mods & Grid", Toast.LENGTH_SHORT).show());
-        }
-
-        View btnChat = findByName(overlay, "mate_btn_chat", "mate_top_chat", "mate_btn_social");
-        if (btnChat != null) {
-            btnChat.setOnClickListener(v ->
-                    Toast.makeText(getContext(), "Chat / Social overlay", Toast.LENGTH_SHORT).show());
-        }
-
-        View btnCamera = findByName(overlay, "mate_btn_camera", "mate_top_camera", "mate_btn_screenshot");
-        if (btnCamera != null) {
-            btnCamera.setOnClickListener(v -> {
-                if (PLATFORM != null) {
-                    PLATFORM.sendKeyEvent(KeyEvent.KEYCODE_F2, 1, 0, (char) 0);
-                    PLATFORM.sendKeyEvent(KeyEvent.KEYCODE_F2, 0, 0, (char) 0);
-                }
-                Toast.makeText(getContext(), "Screenshot triggered", Toast.LENGTH_SHORT).show();
-            });
-        }
-
-        View btnDiamond = findByName(overlay, "mate_btn_diamond", "mate_top_cosmetics", "mate_btn_perks");
-        if (btnDiamond != null) {
-            btnDiamond.setOnClickListener(v ->
-                    Toast.makeText(getContext(), "Cosmetics & Perks", Toast.LENGTH_SHORT).show());
-        }
-
-        View btnFolder = findByName(overlay, "mate_btn_folder", "mate_top_folder", "mate_btn_files");
-        if (btnFolder != null) {
-            btnFolder.setOnClickListener(v ->
-                    Toast.makeText(getContext(), "Game & Screenshots folder", Toast.LENGTH_SHORT).show());
-        }
-
-        View btnRunner = findByName(overlay, "mate_btn_runner", "mate_top_hud", "mate_btn_hud");
-        if (btnRunner != null) {
-            btnRunner.setOnClickListener(v -> {
-                boolean currentlyVisible = overlay.getVisibility() == View.VISIBLE;
-                overlay.setVisibility(currentlyVisible ? View.GONE : View.VISIBLE);
-                if (!currentlyVisible) {
-                    overlay.bringToFront();
-                } else if (mSurface != null) {
-                    mSurface.bringToFront();
-                }
-            });
-        }
-    }
-
-    private void openExternalUrl(String url) {
-        try {
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            getContext().startActivity(intent);
-        } catch (Exception e) {
-            Toast.makeText(getContext(), "Unable to open link", Toast.LENGTH_SHORT).show();
-        }
     }
 }
