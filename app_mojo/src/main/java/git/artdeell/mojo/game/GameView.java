@@ -11,6 +11,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
 import android.util.AttributeSet;
@@ -412,6 +413,25 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
         return mSurfaceProvider;
     }
 
+    private String resolvePlayerUsername() {
+        try {
+            Context ctx = getContext();
+            if (ctx != null) {
+                SharedPreferences prefs = ctx.getSharedPreferences(
+                        ctx.getPackageName() + "_preferences", Context.MODE_PRIVATE);
+                String[] keys = {"player_name", "username", "mc_username", "account_name", "default_profile"};
+                for (String key : keys) {
+                    String val = prefs.getString(key, null);
+                    if (val != null && !val.trim().isEmpty()) {
+                        return val.trim();
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return "RevengOp";
+    }
+
     private void setupMateLauncherUI() {
         View root = getRootView();
         if (root == null) return;
@@ -421,7 +441,7 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
 
         TextView tvUsername = overlay.findViewById(R.id.mate_tv_username);
         if (tvUsername != null) {
-            tvUsername.setText("RevengOp");
+            tvUsername.setText(resolvePlayerUsername());
         }
 
         View btnQuit = overlay.findViewById(R.id.mate_btn_quit);
