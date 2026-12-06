@@ -121,6 +121,20 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
         }
     }
 
+    private void enterGameFromOverlay(View overlay, String modeLabel) {
+        if (overlay != null) {
+            overlay.setVisibility(View.GONE);
+        }
+        if (mSurface != null) {
+            mSurface.bringToFront();
+        }
+        if (mCursorView != null) {
+            mCursorView.bringToFront();
+        }
+        requestFocus();
+        Toast.makeText(getContext(), modeLabel, Toast.LENGTH_SHORT).show();
+    }
+
     /**
      * The touch event for both grabbed an non-grabbed mouse state on the touch screen
      * Does not cover the virtual mouse touchpad
@@ -422,30 +436,24 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
 
         View btnSingle = overlay.findViewById(R.id.mate_btn_singleplayer);
         if (btnSingle != null) {
-            btnSingle.setOnClickListener(v -> {
-                overlay.setVisibility(View.GONE);
-                Toast.makeText(getContext(), "Entering Singleplayer...", Toast.LENGTH_SHORT).show();
-            });
+            btnSingle.setOnClickListener(v -> enterGameFromOverlay(overlay, "Entering Singleplayer..."));
         }
 
         View btnMulti = overlay.findViewById(R.id.mate_btn_multiplayer);
         if (btnMulti != null) {
-            btnMulti.setOnClickListener(v -> {
-                overlay.setVisibility(View.GONE);
-                Toast.makeText(getContext(), "Entering Multiplayer...", Toast.LENGTH_SHORT).show();
-            });
+            btnMulti.setOnClickListener(v -> enterGameFromOverlay(overlay, "Entering Multiplayer..."));
         }
 
         View btnCosmetics = overlay.findViewById(R.id.mate_btn_cosmetics);
         if (btnCosmetics != null) {
             btnCosmetics.setOnClickListener(v ->
-                    Toast.makeText(getContext(), "MateLauncher Cosmetics", Toast.LENGTH_SHORT).show());
+                    Toast.makeText(getContext(), "Cosmetics coming soon", Toast.LENGTH_SHORT).show());
         }
 
         View btnMods = overlay.findViewById(R.id.mate_btn_mods);
         if (btnMods != null) {
             btnMods.setOnClickListener(v ->
-                    Toast.makeText(getContext(), "MateLauncher Mods", Toast.LENGTH_SHORT).show());
+                    Toast.makeText(getContext(), "Mods manager ready", Toast.LENGTH_SHORT).show());
         }
 
         View btnStore = overlay.findViewById(R.id.mate_btn_store);
