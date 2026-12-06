@@ -10,6 +10,8 @@ import static git.artdeell.mojo.CallbackBridge.windowWidth;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Build;
 import android.util.AttributeSet;
 import android.util.Log;
@@ -19,8 +21,12 @@ import android.view.MotionEvent;
 import android.view.Surface;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.RequiresApi;
+import androidx.core.view.GravityCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
 
 import git.artdeell.mojo.CallbackBridge;
 import git.artdeell.mojo.Tools;
@@ -83,6 +89,7 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
         super.onFinishInflate();
         mCursorView = findViewById(R.id.main_cursorview);
         Platform.setCursorImplementor(mCursorView);
+        setupMateLauncherUI();
     }
 
     @RequiresApi(api = Build.VERSION_CODES.O)
@@ -380,5 +387,86 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
     }
     public SurfaceProvider getSurfaceProvider() {
         return mSurfaceProvider;
+    }
+
+    private void setupMateLauncherUI() {
+        View root = getRootView();
+        if (root == null) return;
+
+        View overlay = root.findViewById(R.id.matelauncher_overlay);
+        if (overlay == null) return;
+
+        TextView tvUsername = overlay.findViewById(R.id.mate_tv_username);
+        if (tvUsername != null) {
+            tvUsername.setText("RevengOp");
+        }
+
+        View btnQuit = overlay.findViewById(R.id.mate_btn_quit);
+        if (btnQuit != null) {
+            btnQuit.setOnClickListener(v -> {
+                overlay.setVisibility(View.GONE);
+                if (getContext() instanceof Activity) {
+                    ((Activity) getContext()).finishAffinity();
+                }
+            });
+        }
+
+        View btnSingle = overlay.findViewById(R.id.mate_btn_singleplayer);
+        if (btnSingle != null) {
+            btnSingle.setOnClickListener(v -> {
+                overlay.setVisibility(View.GONE);
+                Toast.makeText(getContext(), "Entering Singleplayer...", Toast.LENGTH_SHORT).show();
+            });
+        }
+
+        View btnMulti = overlay.findViewById(R.id.mate_btn_multiplayer);
+        if (btnMulti != null) {
+            btnMulti.setOnClickListener(v -> {
+                overlay.setVisibility(View.GONE);
+                Toast.makeText(getContext(), "Entering Multiplayer...", Toast.LENGTH_SHORT).show();
+            });
+        }
+
+        View btnCosmetics = overlay.findViewById(R.id.mate_btn_cosmetics);
+        if (btnCosmetics != null) {
+            btnCosmetics.setOnClickListener(v ->
+                    Toast.makeText(getContext(), "MateLauncher Cosmetics", Toast.LENGTH_SHORT).show());
+        }
+
+        View btnMods = overlay.findViewById(R.id.mate_btn_mods);
+        if (btnMods != null) {
+            btnMods.setOnClickListener(v ->
+                    Toast.makeText(getContext(), "MateLauncher Mods", Toast.LENGTH_SHORT).show());
+        }
+
+        View btnStore = overlay.findViewById(R.id.mate_btn_store);
+        if (btnStore != null) {
+            btnStore.setOnClickListener(v -> openExternalUrl("https://example.com"));
+        }
+
+        View discordCard = overlay.findViewById(R.id.mate_discord_card);
+        if (discordCard != null) {
+            discordCard.setOnClickListener(v -> openExternalUrl("https://discord.gg/yourinvite"));
+        }
+
+        View btnSettings = overlay.findViewById(R.id.mate_btn_settings);
+        if (btnSettings != null) {
+            btnSettings.setOnClickListener(v -> {
+                View drawer = root.findViewById(R.id.main_drawer_options);
+                if (drawer instanceof DrawerLayout) {
+                    ((DrawerLayout) drawer).openDrawer(GravityCompat.END);
+                }
+            });
+        }
+    }
+
+    private void openExternalUrl(String url) {
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(intent);
+        } catch (Exception e) {
+            Toast.makeText(getContext(), "Unable to open link", Toast.LENGTH_SHORT).show();
+        }
     }
 }
