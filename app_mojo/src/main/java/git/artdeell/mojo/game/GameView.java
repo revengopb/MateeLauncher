@@ -110,6 +110,15 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
         this.addView(mSurface);
         this.mCursorView.bringToFront();
         this.requestFocus();
+
+        View root = getRootView();
+        if (root != null) {
+            View overlay = root.findViewById(R.id.matelauncher_overlay);
+            if (overlay != null) {
+                overlay.setVisibility(View.VISIBLE);
+                overlay.bringToFront();
+            }
+        }
     }
 
     /**
