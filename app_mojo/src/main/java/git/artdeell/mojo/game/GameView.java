@@ -536,7 +536,7 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
                     PLATFORM.sendKeyEvent(KeyEvent.KEYCODE_F2, 1, 0, (char) 0);
                     PLATFORM.sendKeyEvent(KeyEvent.KEYCODE_F2, 0, 0, (char) 0);
                 }
-                Toast.makeText(getContext(), "Screenshot triggered", Toast.LENGTH_SHORT).show());
+                Toast.makeText(getContext(), "Screenshot triggered", Toast.LENGTH_SHORT).show();
             });
         }
 
@@ -575,4 +575,4 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
             Toast.makeText(getContext(), "Unable to open link", Toast.LENGTH_SHORT).show();
         }
     }
-        }
+}
