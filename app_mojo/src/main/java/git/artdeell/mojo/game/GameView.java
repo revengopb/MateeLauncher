@@ -12,6 +12,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.util.AttributeSet;
@@ -116,6 +117,9 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
         if (root != null) {
             View overlay = root.findViewById(R.id.matelauncher_overlay);
             if (overlay != null) {
+                overlay.setBackgroundColor(Color.parseColor("#0D0E10"));
+                overlay.setAlpha(1f);
+                overlay.setClickable(true);
                 overlay.setVisibility(View.VISIBLE);
                 overlay.bringToFront();
             }
@@ -452,6 +456,10 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
         View overlay = root.findViewById(R.id.matelauncher_overlay);
         if (overlay == null) return;
 
+        overlay.setBackgroundColor(Color.parseColor("#0D0E10"));
+        overlay.setAlpha(1f);
+        overlay.setClickable(true);
+
         TextView tvUsername = overlay.findViewById(R.id.mate_tv_username);
         if (tvUsername != null) {
             tvUsername.setText(resolvePlayerUsername());
@@ -493,7 +501,7 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
         if (btnStore != null) {
             btnStore.setOnClickListener(v -> openExternalUrl("https://example.com"));
         }
-   
+
         View discordCard = overlay.findViewById(R.id.mate_discord_card);
         if (discordCard != null) {
             discordCard.setOnClickListener(v -> openExternalUrl("https://discord.gg/yourinvite"));
@@ -509,7 +517,6 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
             });
         }
 
-        // Top-right quick bar features (matching FastClient / MateLauncher top bar icons)
         View btnGrid = findByName(overlay, "mate_btn_grid", "mate_top_grid", "mate_btn_quick_mods");
         if (btnGrid != null) {
             btnGrid.setOnClickListener(v ->
@@ -529,7 +536,7 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
                     PLATFORM.sendKeyEvent(KeyEvent.KEYCODE_F2, 1, 0, (char) 0);
                     PLATFORM.sendKeyEvent(KeyEvent.KEYCODE_F2, 0, 0, (char) 0);
                 }
-                Toast.makeText(getContext(), "Screenshot triggered", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), "Screenshot triggered", Toast.LENGTH_SHORT).show());
             });
         }
 
@@ -568,4 +575,4 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
             Toast.makeText(getContext(), "Unable to open link", Toast.LENGTH_SHORT).show();
         }
     }
-}
+        }
