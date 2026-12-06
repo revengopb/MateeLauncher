@@ -190,34 +190,6 @@ public class GameRunner {
             }
         File gamedir = instance.getGameDirectory();
         JVersionList.Version versionInfo = Tools.getVersionInfo(versionId);
-                String fabricMainClass = versionInfo.mainClass == null
-                ? ""
-                : versionInfo.mainClass.toLowerCase();
-
-        if (versionId.toLowerCase().contains("fabric")
-                || fabricMainClass.contains("fabric")) {
-
-            File modsDir = new File(gamedir, "mods");
-
-            if (!modsDir.isDirectory() && !modsDir.mkdirs()) {
-                throw new IOException("Unable to create mods directory");
-            }
-
-                        File mateMenuJar = new File(
-                    modsDir,
-                    "MateMenu-1.0.0.jar"
-            );
-
-            Tools.copyAssetFile(
-                    activity,
-                    "components/matemenu/MateMenu-1.0.0.jar",
-                    mateMenuJar.getAbsolutePath(),
-                    true
-            );
-
-            Log.i("MateLauncher", "MateMenu installed for Fabric");
-        }
-        // We don't need the library list, the asset index, client download info for the code below
         versionInfo.libraries = null;
         versionInfo.downloads = null;
 
