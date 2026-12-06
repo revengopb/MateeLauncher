@@ -432,6 +432,19 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
         return "RevengOp";
     }
 
+    private View findByName(View root, String... idNames) {
+        if (root == null || getContext() == null) return null;
+        String pkg = getContext().getPackageName();
+        for (String name : idNames) {
+            int resId = getResources().getIdentifier(name, "id", pkg);
+            if (resId != 0) {
+                View found = root.findViewById(resId);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
     private void setupMateLauncherUI() {
         View root = getRootView();
         if (root == null) return;
@@ -480,7 +493,7 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
         if (btnStore != null) {
             btnStore.setOnClickListener(v -> openExternalUrl("https://example.com"));
         }
-
+   
         View discordCard = overlay.findViewById(R.id.mate_discord_card);
         if (discordCard != null) {
             discordCard.setOnClickListener(v -> openExternalUrl("https://discord.gg/yourinvite"));
@@ -492,6 +505,55 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
                 View drawer = root.findViewById(R.id.main_drawer_options);
                 if (drawer instanceof DrawerLayout) {
                     ((DrawerLayout) drawer).openDrawer(GravityCompat.END);
+                }
+            });
+        }
+
+        // Top-right quick bar features (matching FastClient / MateLauncher top bar icons)
+        View btnGrid = findByName(overlay, "mate_btn_grid", "mate_top_grid", "mate_btn_quick_mods");
+        if (btnGrid != null) {
+            btnGrid.setOnClickListener(v ->
+                    Toast.makeText(getContext(), "Quick Mods & Grid", Toast.LENGTH_SHORT).show());
+        }
+
+        View btnChat = findByName(overlay, "mate_btn_chat", "mate_top_chat", "mate_btn_social");
+        if (btnChat != null) {
+            btnChat.setOnClickListener(v ->
+                    Toast.makeText(getContext(), "Chat / Social overlay", Toast.LENGTH_SHORT).show());
+        }
+
+        View btnCamera = findByName(overlay, "mate_btn_camera", "mate_top_camera", "mate_btn_screenshot");
+        if (btnCamera != null) {
+            btnCamera.setOnClickListener(v -> {
+                if (PLATFORM != null) {
+                    PLATFORM.sendKeyEvent(KeyEvent.KEYCODE_F2, 1, 0, (char) 0);
+                    PLATFORM.sendKeyEvent(KeyEvent.KEYCODE_F2, 0, 0, (char) 0);
+                }
+                Toast.makeText(getContext(), "Screenshot triggered", Toast.LENGTH_SHORT).show();
+            });
+        }
+
+        View btnDiamond = findByName(overlay, "mate_btn_diamond", "mate_top_cosmetics", "mate_btn_perks");
+        if (btnDiamond != null) {
+            btnDiamond.setOnClickListener(v ->
+                    Toast.makeText(getContext(), "Cosmetics & Perks", Toast.LENGTH_SHORT).show());
+        }
+
+        View btnFolder = findByName(overlay, "mate_btn_folder", "mate_top_folder", "mate_btn_files");
+        if (btnFolder != null) {
+            btnFolder.setOnClickListener(v ->
+                    Toast.makeText(getContext(), "Game & Screenshots folder", Toast.LENGTH_SHORT).show());
+        }
+
+        View btnRunner = findByName(overlay, "mate_btn_runner", "mate_top_hud", "mate_btn_hud");
+        if (btnRunner != null) {
+            btnRunner.setOnClickListener(v -> {
+                boolean currentlyVisible = overlay.getVisibility() == View.VISIBLE;
+                overlay.setVisibility(currentlyVisible ? View.GONE : View.VISIBLE);
+                if (!currentlyVisible) {
+                    overlay.bringToFront();
+                } else if (mSurface != null) {
+                    mSurface.bringToFront();
                 }
             });
         }
